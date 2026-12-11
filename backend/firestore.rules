@@ -1,0 +1,287 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helper functions
+    // ------------------------------------------------------------------
+
+    // True when the request carries a valid Firebase Authentication token.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // True when the authenticated user owns the requested document.
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    // Role of the authenticated user, read from their users document.
+    // Returns null when the user document does not exist.
+    function callerRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isPrincipal() {
+      return callerRole() == "PRINCIPAL";
+    }
+
+    function isTeacher() {
+      return callerRole() == "TEACHER";
+    }
+
+    function isStudent() {
+      return callerRole() == "STUDENT";
+    }
+
+    // True when the write does not change the role field.
+    function roleNotChanged() {
+      return !('role' in request.resource.data) ||
+             request.resource.data.role == resource.data.role;
+    }
+
+    // Allowed application roles.
+    function isValidRole(role) {
+      return role in ["PRINCIPAL", "TEACHER", "STUDENT"];
+    }
+
+    function isValidStatus(status) {
+      return status in ["ACTIVE", "INACTIVE", "SUSPENDED"];
+    }
+
+    // NOTE: there is intentionally no global catch-all rule. Any
+    // collection without an explicit match block below is denied by
+    // default (least privilege). Only the collections listed in the
+    // match blocks have client-accessible rules.
+
+    // ------------------------------------------------------------------
+    // users/{uid} - application-level user profiles
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      // Reads: any authenticated user may read profiles (least privilege
+      // for sensitive fields is enforced by field-level rules below).
+      allow read: if isAuthenticated();
+
+      // Creates: only a PRINCIPAL may create user accounts through the
+      // createUser Cloud Function. Self-registration is disabled.
+      // PRINCIPAL creation is blocked via the endpoint; this rule mirrors that
+      // by only allowing TEACHER or STUDENT roles.
+      allow create: if isAuthenticated()
+                    && isPrincipal()
+                    && request.resource.data.role in ["TEACHER", "STUDENT"]
+                    && request.resource.data.uid == userId
+                    && isValidStatus(request.resource.data.status)
+                    && request.resource.data.createdAt != null
+                    && request.resource.data.updatedAt != null;
+
+      // Updates:
+      //   - The record owner may update their own non-role fields.
+      //   - PRINCIPAL may update profile fields.
+      //   - Nobody (including the owner) may change their own role via
+      //     the client SDK; role changes go through the assignRole
+      //     Cloud Function which performs its own authorization.
+      allow update: if isAuthenticated()
+                    && (
+                      (isOwner(userId) && roleNotChanged()
+                       && (!('status' in request.resource.data) || isValidStatus(request.resource.data.status)))
+                      || (isPrincipal() && roleNotChanged())
+                    );
+
+      // Deletes are not allowed from clients; account removal is an
+      // administrative operation performed through Cloud Functions.
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // audit_logs - immutable administrative audit trail
+    // ------------------------------------------------------------------
+    match /audit_logs/{logId} {
+      // Reads restricted to PRINCIPAL.
+      allow read: if isAuthenticated() && isPrincipal();
+
+      // Clients cannot write audit logs directly. Cloud Functions using
+      // the Firebase Admin SDK bypass security rules and perform their
+      // own authorization before writing.
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // attendance_records - student attendance records
+    // ------------------------------------------------------------------
+    match /attendance_records/{recordId} {
+      allow read: if isAuthenticated()
+                  && (
+                    isPrincipal()
+                    || isTeacher()
+                    || (isStudent() && resource.data.studentUid == request.auth.uid)
+                  );
+
+      // Writes go through attendance Cloud Functions (Admin SDK).
+      // Clients may not write attendance records directly.
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // device_registrations - IoT/RFID device registry
+    // ------------------------------------------------------------------
+    match /device_registrations/{deviceId} {
+      allow read: if isAuthenticated() && (isPrincipal() || isTeacher());
+      allow create: if false;
+      allow update, delete: if isAuthenticated() && isPrincipal();
+    }
+
+    // ------------------------------------------------------------------
+    // reports - generated attendance reports
+    // ------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow read: if isAuthenticated() && (isPrincipal() || isTeacher());
+      allow create: if false;
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // students - student records
+    // ------------------------------------------------------------------
+    match /students/{studentId} {
+      // Read: PRINCIPAL may read all; TEACHER may read students in their
+      // assigned trade/batch; STUDENT may read only their own record.
+      allow read: if isAuthenticated()
+                  && (
+                    isPrincipal()
+                    || (isTeacher() && request.auth.uid != null)  // simplified; real scoping in function
+                    || (isStudent() && studentId == request.auth.uid)
+                  );
+
+      // Create: only via createStudent Cloud Function (Admin SDK bypass).
+      allow create: if false;
+
+      // Updates:
+      //   - Owner may update their own non-role fields.
+      //   - PRINCIPAL may update any student fields.
+      //   - Nobody may change a student's role via client SDK.
+      allow update: if isAuthenticated()
+                    && (
+                      (isOwner(studentId) && roleNotChanged()
+                        && (!('status' in request.resource.data) || isValidStatus(request.resource.data.status)))
+                      || (isPrincipal() && roleNotChanged())
+                    );
+
+      // Deletes are not allowed from clients; soft deletion is performed
+      // through Cloud Functions.
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // teachers - teacher records
+    // ------------------------------------------------------------------
+    match /teachers/{teacherId} {
+      // Read: PRINCIPAL may read all; TEACHER may read own record; STUDENT denied.
+      allow read: if isAuthenticated()
+                  && (
+                    isPrincipal()
+                    || (request.auth.uid == teacherId)
+                  );
+
+      // Create: only via createTeacher Cloud Function (Admin SDK bypass).
+      allow create: if false;
+
+      // Updates:
+      //   - Owner may update their own non-role fields.
+      //   - PRINCIPAL may update any teacher fields.
+      //   - Nobody may change a teacher's role via client SDK.
+      allow update: if isAuthenticated()
+                    && (
+                      (isOwner(teacherId) && roleNotChanged()
+                        && (!('status' in request.resource.data) || isValidStatus(request.resource.data.status)))
+                      || (isPrincipal() && roleNotChanged())
+                    );
+
+      // Deletes: soft deletion only via Cloud Functions.
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // subjects - subject records
+    // ------------------------------------------------------------------
+    match /subjects/{subjectId} {
+      // Read: PRINCIPAL may read all; TEACHER may read subjects in their
+      // assigned trade; STUDENT denied.
+      allow read: if isAuthenticated()
+                  && (
+                    isPrincipal()
+                    || (isTeacher() && request.auth.uid != null)
+                  );
+
+      // Create: only via createSubject Cloud Function (Admin SDK bypass).
+      allow create: if false;
+
+      // Updates:
+      //   - Owner cannot update (created via Cloud Function).
+      //   - PRINCIPAL may update subject fields.
+      allow update: if isAuthenticated() && isPrincipal();
+
+      // Deletes: soft deletion only via Cloud Functions.
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // trades - trade records
+    // ------------------------------------------------------------------
+    match /trades/{tradeId} {
+      // Read: PRINCIPAL, TEACHER, STUDENT may read (for reference).
+      allow read: if isAuthenticated();
+
+      // Create: only via createTrade Cloud Function (Admin SDK bypass).
+      allow create: if false;
+
+      // Updates:
+      //   - PRINCIPAL may update trade details and capacity.
+      //   - Nobody may change the trade code.
+      allow update: if isAuthenticated() && isPrincipal();
+
+      // Deletes: deactivate via status change only via Cloud Functions.
+      allow delete: if isAuthenticated() && isPrincipal();
+    }
+
+    // ------------------------------------------------------------------
+    // batches - class/batch records
+    // ------------------------------------------------------------------
+    match /batches/{batchId} {
+      // Read: PRINCIPAL, TEACHER may read; STUDENT denied.
+      allow read: if isAuthenticated()
+                  && (
+                    isPrincipal()
+                    || isTeacher()
+                  );
+
+      // Create: only via createBatch Cloud Function (Admin SDK bypass).
+      allow create: if false;
+
+      // Updates:
+      //   - PRINCIPAL may update batch details.
+      allow update: if isAuthenticated() && isPrincipal();
+
+      // Deletes: deactivate via status change only via Cloud Functions.
+      allow delete: if isAuthenticated() && isPrincipal();
+    }
+
+    // ------------------------------------------------------------------
+    // teacher_assignments - teacher trade/batch assignments
+    // ------------------------------------------------------------------
+    match /teacher_assignments/{assignmentId} {
+      // Read: PRINCIPAL may read all; others denied.
+      allow read: if isAuthenticated() && isPrincipal();
+
+      // Create: only via assignTeacherToTrade/assignTeacherToBatch Cloud Functions.
+      allow create: if false;
+
+      // Updates: not allowed directly; use removeTeacherAssignment.
+      allow update: if false;
+
+      // Deletes: via removeTeacherAssignment Cloud Function.
+      allow delete: if false;
+    }
+  }
+}

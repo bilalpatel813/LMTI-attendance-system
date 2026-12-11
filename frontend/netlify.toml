@@ -1,0 +1,16 @@
+# Netlify build config for the Vite frontend.
+# If your git repo root is the backend/ project root, set Base directory = "frontend"
+# in Netlify (Site configuration > Build & deploy) so Netlify finds this file.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# SPA fallback: React Router (BrowserRouter) deep links must serve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

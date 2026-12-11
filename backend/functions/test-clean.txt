@@ -1,0 +1,1245 @@
+﻿
+> iti-attendance-backend@1.0.0 test
+> jest
+
+node.exe : FAIL tests/trades.test.ts (12.994 s)
+At line:1 char:1
++ & "C:\Users\HP\AppData\Local\nodejs/node.exe" "C:\Users\HP\AppData\Lo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAIL tests/trades.test.ts (12.994 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  ΓùÅ Trades - Cloud Functions ΓÇ║ createTrade ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "Trade code is required."
+
+          48 |
+          49 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+        > 50 |       throw new 
+HttpsError("invalid-argument", "Trade code is required.");
+             |             ^
+          51 |     }
+          52 |
+          53 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/trades/createTrade.ts:50:13
+      at Object.<anonymous> (tests/trades.test.ts:158:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:160:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ createTrade ΓÇ║ creates trade successfully with PRINCIPAL
+
+    Trade code is required.
+
+      48 |
+      49 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+    > 50 |       throw new 
+HttpsError("invalid-argument", "Trade code is required.");
+         |             ^
+      51 |     }
+      52 |
+      53 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/trades/createTrade.ts:50:13
+      at Object.<anonymous> (tests/trades.test.ts:176:22)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ createTrade ΓÇ║ rejects missing tradeId
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Trade ID is required."
+    Received message:   "Trade code is required."
+
+          48 |
+          49 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+        > 50 |       throw new 
+HttpsError("invalid-argument", "Trade code is required.");
+             |             ^
+          51 |     }
+          52 |
+          53 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/trades/createTrade.ts:50:13
+      at Object.<anonymous> (tests/trades.test.ts:190:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:192:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ createTrade ΓÇ║ rejects invalid capacity (below 1)
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Trade capacity must be at least 1."
+    Received message:   "Trade code is required."
+
+          48 |
+          49 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+        > 50 |       throw new 
+HttpsError("invalid-argument", "Trade code is required.");
+             |             ^
+          51 |     }
+          52 |
+          53 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/trades/createTrade.ts:50:13
+      at Object.<anonymous> (tests/trades.test.ts:196:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:203:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ listTrades ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "Cannot read properties of undefined (reading 'map')"
+
+          53 |
+          54 |     // Batch count students in each trade
+        > 55 |     const tradeIds = 
+snapshot.docs.map((doc) => doc.id);
+             |                                    ^
+          56 |     const studentCounts = await adminDb
+          57 |       .collection("students")
+          58 |       .where("tradeId", "in", tradeIds)
+
+      at src/trades/listTrades.ts:55:36
+      at Object.<anonymous> (tests/trades.test.ts:209:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:211:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ listTrades ΓÇ║ allows PRINCIPAL to see all trades with enrollment counts
+
+    TypeError: Cannot read properties of undefined (reading 'map')
+
+      53 |
+      54 |     // Batch count students in each trade
+    > 55 |     const tradeIds = 
+snapshot.docs.map((doc) => doc.id);
+         |                                    ^
+      56 |     const studentCounts = await adminDb
+      57 |       .collection("students")
+      58 |       .where("tradeId", "in", tradeIds)
+
+      at src/trades/listTrades.ts:55:36
+      at Object.<anonymous> (tests/trades.test.ts:215:22)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ listTrades ΓÇ║ allows filtering by status for PRINCIPAL
+
+    TypeError: query.where is not a function
+
+      47 |     // PRINCIPAL can filter by status
+      48 |     if (caller.role === "PRINCIPAL" && 
+request.data.status) {
+    > 49 |       query = query.where("status", 
+"==", request.data.status) as 
+CollectionReference;
+         |                     ^
+      50 |     }
+      51 |
+      52 |     const snapshot = await 
+query.get();
+
+      at src/trades/listTrades.ts:49:21
+      at Object.<anonymous> (tests/trades.test.ts:221:22)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ listTrades ΓÇ║ blocks STUDENT from listing trades
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Students may read trades"
+    Received message:   "Cannot read properties of undefined (reading 'map')"
+
+          53 |
+          54 |     // Batch count students in each trade
+        > 55 |     const tradeIds = 
+snapshot.docs.map((doc) => doc.id);
+             |                                    ^
+          56 |     const studentCounts = await adminDb
+          57 |       .collection("students")
+          58 |       .where("tradeId", "in", tradeIds)
+
+      at src/trades/listTrades.ts:55:36
+      at Object.<anonymous> (tests/trades.test.ts:233:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:235:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ updateTrade ΓÇ║ allows PRINCIPAL to update trade capacity
+
+    TypeError: tradeRef.update is not a function
+
+      81 |     }
+      82 |
+    > 83 |     await tradeRef.update(updateData);
+         |                    ^
+      84 |
+      85 |     // Validate capacity against existing students if capacity is changed
+      86 |     let currentEnrollment = 0;
+
+      at src/trades/updateTrade.ts:83:20
+      at Object.<anonymous> (tests/trades.test.ts:263:22)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ updateTrade ΓÇ║ validates capacity against existing enrollment
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Trade capacity reduced to 5 but 10 students are already enrolled."
+    Received message:   "tradeRef.update is not a function"
+
+          81 |     }
+          82 |
+        > 83 |     await tradeRef.update(updateData);
+             |                    ^
+          84 |
+          85 |     // Validate capacity against existing students if capacity is changed
+          86 |     let currentEnrollment = 0;
+
+      at src/trades/updateTrade.ts:83:20
+      at Object.<anonymous> (tests/trades.test.ts:282:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/trades.test.ts:289:17)
+
+  ΓùÅ Trades - Cloud Functions ΓÇ║ updateTrade ΓÇ║ allows capacity increase
+
+    TypeError: tradeRef.update is not a function
+
+      81 |     }
+      82 |
+    > 83 |     await tradeRef.update(updateData);
+         |                    ^
+      84 |
+      85 |     // Validate capacity against existing students if capacity is changed
+      86 |     let currentEnrollment = 0;
+
+      at src/trades/updateTrade.ts:83:20
+      at Object.<anonymous> (tests/trades.test.ts:293:22)
+
+FAIL tests/subjects.test.ts (13.335 s)
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ createSubject ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "Subject code is required."
+
+          45 |
+          46 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+        > 47 |       throw new 
+HttpsError("invalid-argument", "Subject code is required.");
+             |             ^
+          48 |     }
+          49 |
+          50 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/subjects/createSubject.ts:47:13
+      at Object.<anonymous> (tests/subjects.test.ts:166:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/subjects.test.ts:168:17)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ createSubject ΓÇ║ creates subject successfully with PRINCIPAL
+
+    Subject code is required.
+
+      45 |
+      46 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+    > 47 |       throw new 
+HttpsError("invalid-argument", "Subject code is required.");
+         |             ^
+      48 |     }
+      49 |
+      50 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/subjects/createSubject.ts:47:13
+      at Object.<anonymous> (tests/subjects.test.ts:184:22)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ createSubject ΓÇ║ rejects missing subjectId
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Subject ID is required."
+    Received message:   "Subject code is required."
+
+          45 |
+          46 |     if (!code || typeof code !== 
+"string" || code.trim().length === 0) {
+        > 47 |       throw new 
+HttpsError("invalid-argument", "Subject code is required.");
+             |             ^
+          48 |     }
+          49 |
+          50 |     const normalizedCode = 
+code.trim().toUpperCase();
+
+      at src/subjects/createSubject.ts:47:13
+      at Object.<anonymous> (tests/subjects.test.ts:198:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/subjects.test.ts:200:17)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ listSubjects ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "snapshot.forEach is not a function"
+
+          84 |
+          85 |     const subjects: SubjectRecord[] = [];
+        > 86 |     snapshot.forEach((doc) => {
+             |              ^
+          87 |       const data = doc.data() as 
+SubjectRecord;
+          88 |       subjects.push({
+          89 |         id: doc.id,
+
+      at src/subjects/listSubjects.ts:86:14
+      at Object.<anonymous> (tests/subjects.test.ts:206:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/subjects.test.ts:208:17)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ listSubjects ΓÇ║ allows PRINCIPAL to see all subjects with trade filtering
+
+    TypeError: query.where is not a function
+
+      48 |     if (caller.role === "PRINCIPAL") {
+      49 |       if (request.data.tradeId) {
+    > 50 |         query = query.where("tradeId", 
+"==", request.data.tradeId) as 
+CollectionReference;
+         |                       ^
+      51 |       }
+      52 |       if (request.data.status) {
+      53 |         query = query.where("status", 
+"==", request.data.status) as 
+CollectionReference;
+
+      at src/subjects/listSubjects.ts:50:23
+      at Object.<anonymous> (tests/subjects.test.ts:212:22)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ listSubjects ΓÇ║ allows TEACHER to see subjects in assigned trades
+
+    TypeError: teacherAssignmentsRef.where is not a function
+
+      57 |       const teacherAssignmentsRef = 
+adminDb.collection("teacher_assignments");
+      58 |       const assignmentsSnapshot = await teacherAssignmentsRef
+    > 59 |         .where("teacherUid", 
+"==", caller.uid)
+         |          ^
+      60 |         .get();
+      61 |
+      62 |       const assignedTradeIds = new 
+Set<string>();
+
+      at src/subjects/listSubjects.ts:59:10
+      at Object.<anonymous> (tests/subjects.test.ts:224:22)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ updateSubject ΓÇ║ allows PRINCIPAL to update subject
+
+    TypeError: subjectRef.update is not a function
+
+      82 |     }
+      83 |
+    > 84 |     await subjectRef.update(updateData);
+         |                      ^
+      85 |
+      86 |     const updatedSnapshot = await 
+subjectRef.get();
+      87 |     const updatedData = updatedSnapshot.data() as {
+
+      at src/subjects/updateSubject.ts:84:22
+      at Object.<anonymous> (tests/subjects.test.ts:266:22)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ deactivateSubject ΓÇ║ allows PRINCIPAL to deactivate subject
+
+    TypeError: subjectRef.update is not a function
+
+      58 |     };
+      59 |
+    > 60 |     await subjectRef.update(updateData);
+         |                      ^
+      61 |
+      62 |     await logAudit({
+      63 |       actorUid: caller.uid,
+
+      at src/subjects/deactivateSubject.ts:60:22
+      at Object.<anonymous> (tests/subjects.test.ts:325:22)
+
+  ΓùÅ Subjects - Cloud Functions ΓÇ║ deactivateSubject ΓÇ║ sets status to INACTIVE
+
+    TypeError: subjectRef.update is not a function
+
+      58 |     };
+      59 |
+    > 60 |     await subjectRef.update(updateData);
+         |                      ^
+      61 |
+      62 |     await logAudit({
+      63 |       actorUid: caller.uid,
+
+      at src/subjects/deactivateSubject.ts:60:22
+      at Object.<anonymous> (tests/subjects.test.ts:345:22)
+
+FAIL tests/teachers.test.ts (13.472 s)
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ createTeacher ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "Name is required."
+
+          57 |
+          58 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+        > 59 |       throw new 
+HttpsError("invalid-argument", "Name is required.");
+             |             ^
+          60 |     }
+          61 |
+          62 |     const normalizedName = name.trim();
+
+      at src/teachers/createTeacher.ts:59:13
+      at Object.<anonymous> (tests/teachers.test.ts:166:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teachers.test.ts:168:17)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ createTeacher ΓÇ║ creates teacher successfully with PRINCIPAL
+
+    Name is required.
+
+      57 |
+      58 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+    > 59 |       throw new 
+HttpsError("invalid-argument", "Name is required.");
+         |             ^
+      60 |     }
+      61 |
+      62 |     const normalizedName = name.trim();
+
+      at src/teachers/createTeacher.ts:59:13
+      at Object.<anonymous> (tests/teachers.test.ts:184:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ createTeacher ΓÇ║ rejects missing teacherUid
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Teacher UID is required."
+    Received message:   "Name is required."
+
+          57 |
+          58 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+        > 59 |       throw new 
+HttpsError("invalid-argument", "Name is required.");
+             |             ^
+          60 |     }
+          61 |
+          62 |     const normalizedName = name.trim();
+
+      at src/teachers/createTeacher.ts:59:13
+      at Object.<anonymous> (tests/teachers.test.ts:196:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teachers.test.ts:198:17)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ listTeachers ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "snapshot.forEach is not a function"
+
+          51 |
+          52 |     const teachers: TeacherRecord[] = [];
+        > 53 |     snapshot.forEach((doc) => {
+             |              ^
+          54 |       const data = doc.data() as 
+TeacherRecord;
+          55 |       teachers.push({
+          56 |         uid: doc.id,
+
+      at src/teachers/listTeachers.ts:53:14
+      at Object.<anonymous> (tests/teachers.test.ts:204:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teachers.test.ts:206:17)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ listTeachers ΓÇ║ allows PRINCIPAL to see all teachers
+
+    TypeError: snapshot.forEach is not a function
+
+      51 |
+      52 |     const teachers: TeacherRecord[] = [];
+    > 53 |     snapshot.forEach((doc) => {
+         |              ^
+      54 |       const data = doc.data() as 
+TeacherRecord;
+      55 |       teachers.push({
+      56 |         uid: doc.id,
+
+      at src/teachers/listTeachers.ts:53:14
+      at Object.<anonymous> (tests/teachers.test.ts:210:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ listTeachers ΓÇ║ allows TEACHER to see teachers within scope
+
+    TypeError: snapshot.forEach is not a function
+
+      51 |
+      52 |     const teachers: TeacherRecord[] = [];
+    > 53 |     snapshot.forEach((doc) => {
+         |              ^
+      54 |       const data = doc.data() as 
+TeacherRecord;
+      55 |       teachers.push({
+      56 |         uid: doc.id,
+
+      at src/teachers/listTeachers.ts:53:14
+      at Object.<anonymous> (tests/teachers.test.ts:220:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ listTeachers ΓÇ║ blocks STUDENT from listing teachers
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Students cannot list teachers."
+    Received message:   "snapshot.forEach is not a function"
+
+          51 |
+          52 |     const teachers: TeacherRecord[] = [];
+        > 53 |     snapshot.forEach((doc) => {
+             |              ^
+          54 |       const data = doc.data() as 
+TeacherRecord;
+          55 |       teachers.push({
+          56 |         uid: doc.id,
+
+      at src/teachers/listTeachers.ts:53:14
+      at Object.<anonymous> (tests/teachers.test.ts:230:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teachers.test.ts:232:17)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ updateTeacher ΓÇ║ allows PRINCIPAL to update teacher
+
+    TypeError: teacherRef.update is not a function
+
+      90 |     }
+      91 |
+    > 92 |     await teacherRef.update(updateData);
+         |                      ^
+      93 |
+      94 |     const updatedSnapshot = await 
+teacherRef.get();
+      95 |     const updatedData = updatedSnapshot.data() as {
+
+      at src/teachers/updateTeacher.ts:92:22
+      at Object.<anonymous> (tests/teachers.test.ts:260:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ updateTeacher ΓÇ║ allows owner teacher to update own record
+
+    Insufficient permissions for this operation.
+
+      84 |   }
+      85 |   if (!allowedRoles.includes(user.role)) {
+    > 86 |     throw new 
+HttpsError("permission-denied", "Insufficient permissions for this 
+operation.");
+         |           ^
+      87 |   }
+      88 | }
+      89 |
+
+      at requireRole (src/utils/authz.ts:86:11)
+      at requirePrincipal (src/utils/authz.ts:91:3)
+      at src/teachers/updateTeacher.ts:41:21
+      at Object.<anonymous> (tests/teachers.test.ts:276:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ softDeleteTeacher ΓÇ║ allows PRINCIPAL to soft-delete teacher
+
+    TypeError: teacherRef.update is not a function
+
+      55 |     };
+      56 |
+    > 57 |     await teacherRef.update(updateData);
+         |                      ^
+      58 |
+      59 |     // Disable the associated authentication account
+      60 |     try {
+
+      at src/teachers/softDeleteTeacher.ts:57:22
+      at Object.<anonymous> (tests/teachers.test.ts:333:22)
+
+  ΓùÅ Teachers - Cloud Functions ΓÇ║ softDeleteTeacher ΓÇ║ disables Auth account on soft delete
+
+    TypeError: teacherRef.update is not a function
+
+      55 |     };
+      56 |
+    > 57 |     await teacherRef.update(updateData);
+         |                      ^
+      58 |
+      59 |     // Disable the associated authentication account
+      60 |     try {
+
+      at src/teachers/softDeleteTeacher.ts:57:22
+      at Object.<anonymous> (tests/teachers.test.ts:341:22)
+
+FAIL tests/users.test.ts
+  ΓùÅ User Enable/Disable - Cloud Functions ΓÇ║ enableDisableUser ΓÇ║ enables user account successfully
+
+    TypeError: documentRef.update is not a function
+
+      88 |
+      89 |     // Update the document status
+    > 90 |     await documentRef.update({
+         |                       ^
+      91 |       status: newStatus,
+      92 |       updatedAt: new Date(),
+      93 |     });
+
+      at src/users/enableDisableUser.ts:90:23
+      at Object.<anonymous> (tests/users.test.ts:144:22)
+
+  ΓùÅ User Enable/Disable - Cloud Functions ΓÇ║ enableDisableUser ΓÇ║ disables user account successfully
+
+    TypeError: documentRef.update is not a function
+
+      88 |
+      89 |     // Update the document status
+    > 90 |     await documentRef.update({
+         |                       ^
+      91 |       status: newStatus,
+      92 |       updatedAt: new Date(),
+      93 |     });
+
+      at src/users/enableDisableUser.ts:90:23
+      at Object.<anonymous> (tests/users.test.ts:152:22)
+
+  ΓùÅ User Enable/Disable - Cloud Functions ΓÇ║ enableDisableUser ΓÇ║ validates user exists
+
+    TypeError: documentRef.update is not a function
+
+      88 |
+      89 |     // Update the document status
+    > 90 |     await documentRef.update({
+         |                       ^
+      91 |       status: newStatus,
+      92 |       updatedAt: new Date(),
+      93 |     });
+
+      at src/users/enableDisableUser.ts:90:23
+      at Object.<anonymous> (tests/users.test.ts:171:22)
+
+FAIL tests/teacher_assignments.test.ts
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToTrade ΓÇ║ rejects non-principal callers
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Insufficient permissions"
+    Received message:   "Cannot read properties of undefined (reading 'doc')"
+
+          40 |   }
+          41 |
+        > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+             |                                                ^
+          43 |   if (!doc.exists) {
+          44 |     return null;
+          45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:48)
+      at src/teacher_assignments/assignTeacherToTrade.ts:32:20
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teacher_assignments.test.ts:168:17)
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToTrade ΓÇ║ assigns teacher to trade successfully
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/assignTeacherToTrade.ts:32:20
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToTrade ΓÇ║ validates trade exists
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/assignTeacherToTrade.ts:32:20
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToBatch ΓÇ║ rejects non-principal callers
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Insufficient permissions"
+    Received message:   "Cannot read properties of undefined (reading 'get')"
+
+          40 |   }
+          41 |
+        > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+             |                                                         ^
+          43 |   if (!doc.exists) {
+          44 |     return null;
+          45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/assignTeacherToBatch.ts:31:20
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teacher_assignments.test.ts:202:17)
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToBatch ΓÇ║ assigns teacher to batch successfully
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/assignTeacherToBatch.ts:31:20
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ assignTeacherToBatch ΓÇ║ validates batch exists
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/assignTeacherToBatch.ts:31:20
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ removeTeacherAssignment ΓÇ║ rejects non-principal callers
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Insufficient permissions"
+    Received message:   "Cannot read properties of undefined (reading 'get')"
+
+          40 |   }
+          41 |
+        > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+             |                                                         ^
+          43 |   if (!doc.exists) {
+          44 |     return null;
+          45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/removeTeacherAssignment.ts:31:20
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/teacher_assignments.test.ts:236:17)
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ removeTeacherAssignment ΓÇ║ removes teacher assignment successfully
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/removeTeacherAssignment.ts:31:20
+
+  ΓùÅ Teacher Assignments - Cloud Functions ΓÇ║ removeTeacherAssignment ΓÇ║ validates assignment exists
+
+    TypeError: Cannot read properties of undefined (reading 'get')
+
+      40 |   }
+      41 |
+    > 42 |   const doc = await 
+adminDb.collection("users").doc(uid).get();
+         |                                                         ^
+      43 |   if (!doc.exists) {
+      44 |     return null;
+      45 |   }
+
+      at getCallerUser (src/utils/authz.ts:42:57)
+      at src/teacher_assignments/removeTeacherAssignment.ts:31:20
+
+FAIL tests/students.test.ts
+  ΓùÅ Students - Cloud Functions ΓÇ║ createStudent ΓÇ║ rejects non-principal callers
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Insufficient permissions"
+    Received message:   "Only PRINCIPAL may create students."
+
+          79 |     // caller is guaranteed non-null after requirePrincipal
+          80 |     if (!caller || caller.role !== 
+"PRINCIPAL") {
+        > 81 |       throw new 
+HttpsError("permission-denied", "Only PRINCIPAL may create 
+students.");
+             |             ^
+          82 |     }
+          83 |
+          84 |     // ------------------------------------------------------------------
+
+      at src/students/createStudent.ts:81:13
+      at Object.<anonymous> (tests/students.test.ts:203:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/students.test.ts:205:17)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ createStudent ΓÇ║ creates student successfully with PRINCIPAL
+
+    Name is required.
+
+      89 |
+      90 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+    > 91 |       throw new 
+HttpsError("invalid-argument", "Name is required.");
+         |             ^
+      92 |     }
+      93 |
+      94 |     const normalizedName = name.trim();
+
+      at src/students/createStudent.ts:91:13
+      at Object.<anonymous> (tests/students.test.ts:210:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ getStudent ΓÇ║ allows STUDENT to read own record
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "STUDENT"
+    Received: undefined
+
+      245 |       const result = await 
+getStudent.run(requestWith({ studentUid: "student-1" }, 
+"student-1"));
+      246 |       expect(result.uid).toBe("student-1");
+    > 247 |       
+expect(result.role).toBe("STUDENT");
+          |                           ^
+      248 |     });
+      249 |
+      250 |     it("allows TEACHER to read students within assigned trade/batch", 
+async () => {
+
+      at Object.<anonymous> (tests/students.test.ts:247:27)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ getStudent ΓÇ║ allows TEACHER to read students within assigned trade/batch
+
+    TypeError: Cannot read properties of undefined (reading 'docs')
+
+      66 |         .get();
+      67 |
+    > 68 |       const hasScope = 
+snapshot.docs.some((doc) => {
+         |                                 ^
+      69 |         const assignment = doc.data();
+      70 |         return assignment.tradeId === data.tradeId 
+|| assignment.batchId === data.batchId;
+      71 |       });
+
+      at src/students/getStudent.ts:68:33
+      at Object.<anonymous> (tests/students.test.ts:256:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ listStudents ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "snapshot.forEach is not a function"
+
+           98 |
+           99 |     const students: StudentRecord[] = [];
+        > 100 |     snapshot.forEach((doc) => {
+              |              ^
+          101 |       const data = doc.data() as 
+StudentRecord;
+          102 |       students.push({
+          103 |         uid: doc.id,
+
+      at src/students/listStudents.ts:100:14
+      at Object.<anonymous> (tests/students.test.ts:280:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/students.test.ts:282:17)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ listStudents ΓÇ║ allows PRINCIPAL to see all students with filters
+
+    TypeError: query.where is not a function
+
+      55 |       // PRINCIPAL sees all students
+      56 |       if (request.data.tradeId) {
+    > 57 |         query = query.where("tradeId", 
+"==", request.data.tradeId) as 
+CollectionReference;
+         |                       ^
+      58 |       }
+      59 |       if (request.data.batchId) {
+      60 |         query = query.where("batchId", 
+"==", request.data.batchId) as 
+CollectionReference;
+
+      at src/students/listStudents.ts:57:23
+      at Object.<anonymous> (tests/students.test.ts:286:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ listStudents ΓÇ║ allows TEACHER to see students within assigned trade/batch
+
+    TypeError: Cannot read properties of undefined (reading 'forEach')
+
+      73 |       const assignedBatchIds = new 
+Set<string>();
+      74 |
+    > 75 |       assignmentsSnapshot.forEach((doc) => {
+         |                           ^
+      76 |         const assignment = doc.data();
+      77 |         if (assignment.tradeId) {
+      78 |           assignedTradeIds.add(assignment.tradeId);
+
+      at src/students/listStudents.ts:75:27
+      at Object.<anonymous> (tests/students.test.ts:303:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ listStudents ΓÇ║ allows STUDENT to see only own record
+
+    TypeError: query.where is not a function
+
+      92 |     } else if (caller.role === "STUDENT") {
+      93 |       // STUDENT sees only own record
+    > 94 |       query = query.where("uid", 
+"==", caller.uid) as CollectionReference;
+         |                     ^
+      95 |     }
+      96 |
+      97 |     const snapshot = await 
+query.get();
+
+      at src/students/listStudents.ts:94:21
+      at Object.<anonymous> (tests/students.test.ts:317:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ updateStudent ΓÇ║ allows PRINCIPAL to update student
+
+    TypeError: admin_1.adminDb.collection(...).add is not a function
+
+      63 |   details?: Record<string, 
+unknown>;
+      64 | }): Promise<void> {
+    > 65 |   await 
+adminDb.collection("audit_logs").add({
+         |                                          ^
+      66 |     actorUid: entry.actorUid,
+      67 |     targetUid: entry.targetUid ?? 
+null,
+      68 |     action: entry.action,
+
+      at logAudit (src/utils/auditLogger.ts:65:42)
+      at src/students/updateStudent.ts:145:19
+      at Object.<anonymous> (tests/students.test.ts:350:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ updateStudent ΓÇ║ allows TEACHER to update students in assigned trade/batch
+
+    Insufficient permissions for this operation.
+
+      84 |   }
+      85 |   if (!allowedRoles.includes(user.role)) {
+    > 86 |     throw new 
+HttpsError("permission-denied", "Insufficient permissions for this 
+operation.");
+         |           ^
+      87 |   }
+      88 | }
+      89 |
+
+      at requireRole (src/utils/authz.ts:86:11)
+      at requirePrincipal (src/utils/authz.ts:91:3)
+      at src/students/updateStudent.ts:44:21
+      at Object.<anonymous> (tests/students.test.ts:367:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ updateStudent ΓÇ║ allows STUDENT to update own record only
+
+    Insufficient permissions for this operation.
+
+      84 |   }
+      85 |   if (!allowedRoles.includes(user.role)) {
+    > 86 |     throw new 
+HttpsError("permission-denied", "Insufficient permissions for this 
+operation.");
+         |           ^
+      87 |   }
+      88 | }
+      89 |
+
+      at requireRole (src/utils/authz.ts:86:11)
+      at requirePrincipal (src/utils/authz.ts:91:3)
+      at src/students/updateStudent.ts:44:21
+      at Object.<anonymous> (tests/students.test.ts:382:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ updateStudent ΓÇ║ rejects STUDENT updating another student's record
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Students may update only their own records."
+    Received message:   "Insufficient permissions for this operation."
+
+          84 |   }
+          85 |   if (!allowedRoles.includes(user.role)) {
+        > 86 |     throw new 
+HttpsError("permission-denied", "Insufficient permissions for this 
+operation.");
+             |           ^
+          87 |   }
+          88 | }
+          89 |
+
+      at requireRole (src/utils/authz.ts:86:11)
+      at requirePrincipal (src/utils/authz.ts:91:3)
+      at src/students/updateStudent.ts:44:21
+      at Object.<anonymous> (tests/students.test.ts:397:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/students.test.ts:399:17)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ updateStudent ΓÇ║ validates roll number uniqueness
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "A student with roll number S1234 already exists."
+    Received message:   "admin_1.adminDb.collection(...).where is not a function"
+
+          109 |       const rollNumberSnapshot = await adminDb
+          110 |         .collection("students")
+        > 111 |         .where("rollNumber", 
+"==", normalizedRollNumber)
+              |          ^
+          112 |         .get();
+          113 |       if (!rollNumberSnapshot.empty && 
+rollNumberSnapshot.docs[0].id !== studentUid) {
+          114 |         throw new HttpsError(
+
+      at src/students/updateStudent.ts:111:10
+      at Object.<anonymous> (tests/students.test.ts:412:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/students.test.ts:419:17)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ softDeleteStudent ΓÇ║ allows PRINCIPAL to soft-delete student
+
+    TypeError: admin_1.adminDb.collection(...).add is not a function
+
+      63 |   details?: Record<string, 
+unknown>;
+      64 | }): Promise<void> {
+    > 65 |   await 
+adminDb.collection("audit_logs").add({
+         |                                          ^
+      66 |     actorUid: entry.actorUid,
+      67 |     targetUid: entry.targetUid ?? 
+null,
+      68 |     action: entry.action,
+
+      at logAudit (src/utils/auditLogger.ts:65:42)
+      at src/students/softDeleteStudent.ts:66:19
+      at Object.<anonymous> (tests/students.test.ts:451:22)
+
+  ΓùÅ Students - Cloud Functions ΓÇ║ softDeleteStudent ΓÇ║ disables Auth account on soft delete
+
+    TypeError: admin_1.adminDb.collection(...).add is not a function
+
+      63 |   details?: Record<string, 
+unknown>;
+      64 | }): Promise<void> {
+    > 65 |   await 
+adminDb.collection("audit_logs").add({
+         |                                          ^
+      66 |     actorUid: entry.actorUid,
+      67 |     targetUid: entry.targetUid ?? 
+null,
+      68 |     action: entry.action,
+
+      at logAudit (src/utils/auditLogger.ts:65:42)
+      at src/students/softDeleteStudent.ts:66:19
+      at Object.<anonymous> (tests/students.test.ts:461:22)
+
+FAIL tests/batches.test.ts
+  ΓùÅ Batches - Cloud Functions ΓÇ║ createBatch ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "Batch name is required."
+
+          41 |
+          42 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+        > 43 |       throw new 
+HttpsError("invalid-argument", "Batch name is required.");
+             |             ^
+          44 |     }
+          45 |
+          46 |     const normalizedName = name.trim();
+
+      at src/classes/createBatch.ts:43:13
+      at Object.<anonymous> (tests/batches.test.ts:156:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/batches.test.ts:158:17)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ createBatch ΓÇ║ creates batch successfully with PRINCIPAL
+
+    TypeError: admin_1.adminDb.collection(...).add is not a function
+
+      63 |   details?: Record<string, 
+unknown>;
+      64 | }): Promise<void> {
+    > 65 |   await 
+adminDb.collection("audit_logs").add({
+         |                                          ^
+      66 |     actorUid: entry.actorUid,
+      67 |     targetUid: entry.targetUid ?? 
+null,
+      68 |     action: entry.action,
+
+      at logAudit (src/utils/auditLogger.ts:65:42)
+      at src/classes/createBatch.ts:72:19
+      at Object.<anonymous> (tests/batches.test.ts:174:22)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ createBatch ΓÇ║ rejects missing batchId
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Batch ID is required."
+    Received message:   "Batch name is required."
+
+          41 |
+          42 |     if (!name || typeof name !== 
+"string" || name.trim().length === 0) {
+        > 43 |       throw new 
+HttpsError("invalid-argument", "Batch name is required.");
+             |             ^
+          44 |     }
+          45 |
+          46 |     const normalizedName = name.trim();
+
+      at src/classes/createBatch.ts:43:13
+      at Object.<anonymous> (tests/batches.test.ts:187:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/batches.test.ts:189:17)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ listBatches ΓÇ║ rejects unauthenticated requests
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "Authentication required."
+    Received message:   "snapshot.forEach is not a function"
+
+          81 |
+          82 |     const batches: BatchRecord[] = [];
+        > 83 |     snapshot.forEach((doc) => {
+             |              ^
+          84 |       const data = doc.data() as 
+BatchRecord;
+          85 |       batches.push({
+          86 |         id: doc.id,
+
+      at src/classes/listBatches.ts:83:14
+      at Object.<anonymous> (tests/batches.test.ts:195:7)
+      at Object.toThrow (node_modules/expect/build/index.js:218:22)
+      at Object.<anonymous> (tests/batches.test.ts:197:17)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ listBatches ΓÇ║ allows PRINCIPAL to see all batches with trade filtering
+
+    TypeError: query.where is not a function
+
+      45 |     if (caller.role === "PRINCIPAL") {
+      46 |       if (request.data.tradeId) {
+    > 47 |         query = query.where("tradeId", 
+"==", request.data.tradeId) as 
+CollectionReference;
+         |                       ^
+      48 |       }
+      49 |       if (request.data.status) {
+      50 |         query = query.where("status", 
+"==", request.data.status) as 
+CollectionReference;
+
+      at src/classes/listBatches.ts:47:23
+      at Object.<anonymous> (tests/batches.test.ts:201:22)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ listBatches ΓÇ║ allows TEACHER to see batches within assigned trades
+
+    TypeError: Cannot read properties of undefined (reading 'forEach')
+
+      58 |
+      59 |       const assignedTradeIds = new 
+Set<string>();
+    > 60 |       assignmentsSnapshot.forEach((doc) => {
+         |                           ^
+      61 |         const assignment = doc.data();
+      62 |         if (assignment.tradeId) {
+      63 |           assignedTradeIds.add(assignment.tradeId);
+
+      at src/classes/listBatches.ts:60:27
+      at Object.<anonymous> (tests/batches.test.ts:213:22)
+
+  ΓùÅ Batches - Cloud Functions ΓÇ║ updateBatch ΓÇ║ allows PRINCIPAL to update batch
+
+    TypeError: batchRef.update is not a function
+
+      85 |     }
+      86 |
+    > 87 |     await batchRef.update(updateData);
+         |                    ^
+      88 |
+      89 |     const updatedSnapshot = await 
+batchRef.get();
+      90 |     const updatedData = updatedSnapshot.data() as {
+
+      at src/classes/updateBatch.ts:87:20
+      at Object.<anonymous> (tests/batches.test.ts:253:22)
+
+PASS tests/validateStudentCard.test.ts
+PASS tests/healthCheck.test.ts
+PASS tests/createUser.test.ts
+PASS tests/authenticateDevice.test.ts
+PASS tests/authz.test.ts
+PASS tests/assignRole.test.ts
+PASS tests/attendanceValidation.test.ts
+PASS tests/permissions.test.ts
+PASS tests/auditLogger.test.ts
+
+Test Suites: 7 failed, 9 passed, 16 total
+Tests:       65 failed, 105 passed, 170 total
+Snapshots:   0 total
+Time:        19.011 s, estimated 22 s
+Ran all test suites.
